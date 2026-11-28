@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Git checkout
-        uses: actions/checkout@v3
+        uses: actions/checkout@v6
         with:
           fetch-depth: 0
       - name: Check if branch is ahead of main
@@ -24,18 +24,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
     - name: Checkout code
-      uses: actions/checkout@v4
+      uses: actions/checkout@v6
       with:
         ref: ${{ github.event.pull_request.head.ref }}
 
     - name: Set up Python
-      uses: actions/setup-python@v5
+      uses: actions/setup-python@v6
       with:
-          python-version: '3.10'
+          python-version: '3.12'
 
     - name: Changed files
       id: changed_files
-      uses: tj-actions/changed-files@v44
+      uses: tj-actions/changed-files@v47
 
     - uses: pre-commit/action@v3.0.1
       with:

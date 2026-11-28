@@ -1,4 +1,4 @@
-FROM python:3.10-alpine AS builder
+FROM python:3.12.16-alpine AS builder
 
 # Update image
 RUN apk update && \
@@ -17,6 +17,8 @@ COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
 # Set working directory and environment variables
 WORKDIR /usr/app/
 
+RUN pip install --upgrade pip
+
 # Install the project without the the source code (only dependencies)
 RUN --mount=type=cache,target=/root/.cache/uv \
     --mount=type=bind,source=uv.lock,target=uv.lock \
@@ -27,7 +29,7 @@ RUN --mount=type=cache,target=/root/.cache/uv \
 COPY pyproject.toml uv.lock src/ /usr/app/src/
 
 # Use alpine for the final image to reduce the total size
-FROM python:3.10-alpine
+FROM python:3.12.16-alpine
 
 # Set environment variables
 # PYTHONDONTWRITEBYTECODE - Ensures that python compiler does not create .pyc file for the python source files within your production environment.

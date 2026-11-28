@@ -21,7 +21,7 @@ Repo Features:
  - 💅 ruff for linting and formatting
  - 🧪 pytest
  - 🧹 Makefile
- - 🐳 Optimized and secure Docker Image (~150MB, ~107MB without PostgreSQL client libraries)
+ - 🐳 Optimized and secure Docker Image (~180MB, ~107MB without PostgreSQL client libraries)
  - 🚀 Docker compose configuration for local development
  - 🏭 CI (continuous integration) based on GitHub Actions
 
@@ -41,8 +41,8 @@ Repo Features:
 
 ## Prerequisites
 
-* Python 3.12+
-* uv 0.11.3+
+* Python 3.12.16+
+* uv 0.13.10+
 * PostgreSQL 18.1+ (if you want to use PostgreSQL as database)
 
 ### Install uv
@@ -55,7 +55,7 @@ defined [here](https://github.com/umbertogriffo/fastapi-blueprint/blob/main/vers
 
 If you have `uv` already installed, and it is not the right version, you can downgrade (or upgrade) `uv` through:
 ```shell
-uv self update 0.11.3
+uv self update 0.13.10
 ```
 
 ## Bootstrap Environment

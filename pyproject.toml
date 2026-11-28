@@ -5,21 +5,21 @@ description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
 dependencies = [
-    "fastapi[standard]>=0.124.4",
-    "uvicorn==0.38.0",
-    "pydantic-settings==2.12.0",
-    "sqlmodel~=0.0.27",
-    "alembic>=1.17.2,<2.0.0",
-    "psycopg2-binary>=2.9.10,<3.0.0",
-    "uuid-utils>=0.12.0"
+    "fastapi[standard]>=0.162.0",
+    "uvicorn==0.54.0",
+    "pydantic-settings==2.16.2",
+    "sqlmodel~=0.0.48",
+    "alembic>=1.20.1,<2.0.0",
+    "psycopg2-binary>=2.9.13,<3.0.0",
+    "uuid-utils>=1.2.0"
 ]
 
 [dependency-groups]
 dev = [
-    "pytest>=8.3.4",
-    "pytest-mock>=3.15.1",
-    "ruff>=0.8.4",
-    "pre-commit~=4.2.0",
+    "pytest>=9.2.0",
+    "pytest-mock>=3.17.0",
+    "ruff>=0.17.3",
+    "pre-commit~=4.7.0",
 ]
 
 [tool.pytest.ini_options]

@@ -1,22 +1,23 @@
+import state
 from database import check_health_safe
 from fastapi import APIRouter
 from starlette import status
-from state import engine
+from utils.log import get_logger
+
+logger = get_logger()
 
 router = APIRouter()
 
 
 @router.get(
-    "/health",
-    summary="Perform a simple health check",
+    "/health/liveness",  # Explicit requirement
+    operation_id="isAlive",
+    summary="Check if the service is healthy.",
     status_code=status.HTTP_200_OK,
     response_description="Return HTTP 200",
 )
-def health():
-    """
-    Performs a simple health check.
-    """
-    return health_check(include_dependencies=False)
+async def liveness_check():
+    return health_check()
 
 
 @router.get(
@@ -27,39 +28,36 @@ def health():
     response_description="Return HTTP 200",
 )
 async def readiness_check():
-    return health_check(include_dependencies=True)
+    return health_check() | dependencies_health_check()
 
 
-@router.get(
-    "/health/liveness",  # Explicit requirement
-    operation_id="isAlive",
-    summary="Check if the service is healthy; i.e. capable of responding to requests.",
-    status_code=status.HTTP_200_OK,
-    response_description="Return HTTP 200",
-)
-async def liveness_check():
-    return health_check(include_dependencies=False)
-
-
-def health_check(include_dependencies: bool = False):
+def health_check():
     """
     Health check endpoint.
 
-    Args:
-        include_dependencies (bool): Whether to include dependency checks.
-
     Returns:
         dict: Health status.
+    """
+
+    status_response = {"status": "OK"}
+
+    return status_response
+
+
+def dependencies_health_check():
+    """
+    Check the health of dependencies.
+
+    Returns:
+        dict: Health status of dependencies.
     """
     # Here you would typically check the health of your dependencies
     # e.g., database connection, external services, etc.
     # For simplicity, we return a static response.
 
-    status_response = {"status": "OK"}
+    if not state.engine:
+        logger.error("Database engine is not initialized.")
+        return {"database": "FAIL"}
 
-    if include_dependencies:
-        # Perform checks for dependencies here
-        db_status = check_health_safe(engine)
-        status_response["database"] = "OK" if db_status else "FAIL"
-
-    return status_response
+    db_status = check_health_safe(state.engine)
+    return {"database": "OK" if db_status else "FAIL"}

@@ -62,17 +62,69 @@ class JsonFormatter(Formatter):
 
         return json_record
 
+    # def format(self, record: logging.LogRecord) -> str:
+    #     """
+    #     Formats the log record into a JSON string.
+    #
+    #     Args:
+    #         record: The log record to be formatted.
+    #
+    #     Returns:
+    #         A JSON string representation of the log record.
+    #     """
+    #     return json.dumps(self._log_record_to_dict(record))
+
     def format(self, record: logging.LogRecord) -> str:
-        """
-        Formats the log record into a JSON string.
+        timestamp = (
+            datetime.datetime.fromtimestamp(
+                record.created,
+                tz=datetime.timezone.utc,
+            )
+            .isoformat(timespec="milliseconds")
+            .replace("+00:00", "Z")
+        )
 
-        Args:
-            record: The log record to be formatted.
+        log_record = {
+            "timestamp": timestamp,
+            "level": record.levelname,
+            "logger": record.name,
+            "message": record.getMessage(),
+        }
 
-        Returns:
-            A JSON string representation of the log record.
-        """
-        return json.dumps(self._log_record_to_dict(record))
+        # Application context
+        for field in (
+            "request",
+            "response",
+            "process_time_ms",
+            "service_name",
+            "environment",
+        ):
+            value = getattr(record, field, None)
+            if value is not None:
+                log_record[field] = value
+
+        # OpenTelemetry correlation
+        trace_id = getattr(record, "otelTraceID", None)
+        span_id = getattr(record, "otelSpanID", None)
+        service_name = getattr(record, "otelServiceName", None)
+
+        if trace_id and trace_id != "0":
+            log_record["trace_id"] = trace_id
+
+        if span_id and span_id != "0":
+            log_record["span_id"] = span_id
+
+        if service_name:
+            log_record["service_name"] = service_name
+
+        # Exception information
+        if record.exc_info:
+            log_record["exception"] = self.formatException(record.exc_info)
+
+        if record.stack_info:
+            log_record["stack_trace"] = self.formatStack(record.stack_info)
+
+        return json.dumps(log_record, default=str, ensure_ascii=False)
 
 
 def get_logger():

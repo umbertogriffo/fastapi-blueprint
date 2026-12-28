@@ -39,7 +39,7 @@ class InvalidValue(BackendException):
     """
 
     default_message = "A value doesn't meet the required criteria"
-    http_status_code: int = status.HTTP_422_UNPROCESSABLE_ENTITY
+    http_status_code: int = status.HTTP_422_UNPROCESSABLE_CONTENT
 
 
 class DatabaseException(BackendException): ...

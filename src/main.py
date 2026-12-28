@@ -1,4 +1,3 @@
-import os
 from contextlib import asynccontextmanager
 
 import state
@@ -11,6 +10,7 @@ from fastapi import FastAPI
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from middlewares.logging import LogMiddleware
+from middlewares.observability import PrometheusMiddleware, metrics, setting_otlp
 from pydantic import ValidationError
 from utils.log import get_logger
 
@@ -43,6 +43,12 @@ app.add_middleware(
     allow_headers=["*"],
 )
 app.add_middleware(LogMiddleware)
+# Setting metrics middleware
+app.add_middleware(PrometheusMiddleware, app_name=settings.SERVICE_NAME)
+app.add_route("/metrics", metrics)
+
+# Setting OpenTelemetry exporter
+setting_otlp(app, settings.SERVICE_NAME, settings.OTLP_GRPC_ENDPOINT)
 
 app.include_router(router)
 app.add_exception_handler(RequestValidationError, validation_exception_handler)
@@ -62,5 +68,5 @@ if __name__ == "__main__":
         host=settings.HOST,
         port=settings.PORT,
         log_config=None,
-        workers=max(1, os.cpu_count() - 1),
+        workers=1,  # max(1, os.cpu_count() - 1),
     )

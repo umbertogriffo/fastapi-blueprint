@@ -21,7 +21,7 @@ class Settings(BaseSettings):
         extra="ignore",
     )
     # Application Configuration
-    SERVICE_NAME: str = "FastAPI Service"
+    SERVICE_NAME: str = "service-api"
     HOST: str = "0.0.0.0"
     PORT: int = 8080
     ORIGINS: list = [
@@ -36,6 +36,9 @@ class Settings(BaseSettings):
     LOG_LEVEL: str = "INFO"
     LOG_SAVE_ON_FILE: bool = False
     LOG_DATABASE_QUERIES: bool = False
+
+    # Observability
+    OTLP_GRPC_ENDPOINT: str = "tempo:4317"
 
     # Authentication and Authorization
     API_KEY: SecretStr

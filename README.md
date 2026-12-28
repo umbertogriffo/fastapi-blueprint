@@ -36,6 +36,7 @@ Repo Features:
   - [Run the application with Docker Compose](#run-the-application-with-docker-compose)
 - [Docker](#docker)
 - [Generate Database Migrations](#generate-database-migrations)
+- [Observability](#observability)
 - [Example of requests](#example-of-requests)
 - [Resources](#resources)
 
@@ -44,6 +45,8 @@ Repo Features:
 * Python 3.12.16+
 * uv 0.13.10+
 * PostgreSQL 18.1+ (if you want to use PostgreSQL as database)
+* Docker 23.0.1+ (if you want to run the application with Docker Compose)
+  * Install the [Loki Docker Driver](https://grafana.com/docs/loki/latest/send-data/docker-driver/) and then run `docker plugin enable loki`
 
 ### Install uv
 
@@ -127,6 +130,14 @@ The code `dc` can be found in [docker_compose_cli.py](src/utils/cli/docker_compo
 
 The `dc` CLI utility to run Docker Compose with specific profiles is available to start the application.
 
+Before starting the stack, install the Loki Docker logging driver:
+
+```bash
+docker plugin install grafana/loki-docker-driver:latest --alias loki --grant-all-permissions
+```
+
+The logging driver runs outside the Compose network, so it sends logs to the published Loki port through `host.docker.internal`. On Linux, replace that hostname in `docker-compose.yaml` with an address of the Docker host that containers can reach.
+
 Run the following command for more information:
 
 ```bash
@@ -153,11 +164,6 @@ dc all down
 You can also skip the CLI util and run the service containers by calling the following command from within the project folder:
 ```commandline
 docker compose up -d --build
-```
-> [!NOTE]
-> or for docker version < 20.10.0:
-```commandline
-docker-compose up -d --build
 ```
 
 To stop it:
@@ -187,6 +193,16 @@ To generate new migration after adding fields to [SQLModel](src/models.py):
 ```bash
 cd src && uv run alembic --config alembic.ini revision --autogenerate -m "your text"
 ```
+
+## Observability
+
+The Blueprint also provides observability on [Grafana](https://github.com/grafana/grafana) including:
+
+- `Tracing`: using [Tempo](https://github.com/grafana/tempo) and [OpenTelemetry Python SDK](https://github.com/open-telemetry/opentelemetry-python)
+- `Metrics`: using [Prometheus](https://prometheus.io/) and  [Prometheus Python Client](https://github.com/prometheus/client_python)
+- `Logging`: using [Loki](https://github.com/grafana/loki), Python's logging module and [OpenTelemetry logging integration](https://pypi.org/project/opentelemetry-instrumentation-logging/)
+
+Once the application is running, you can access the Grafana dashboard at http://localhost:3000/ and login with `admin:admin`.
 
 ## Example of requests
 

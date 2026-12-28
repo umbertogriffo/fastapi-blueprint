@@ -185,7 +185,7 @@ docker run --rm -p 8080:8080 -v $(pwd)/.env:/usr/app/.env fastapi-app:latest
 To generate new migration after adding fields to [SQLModel](src/models.py):
 
 ```bash
-uv run alembic --config src/alembic.ini revision --autogenerate -m "your text"
+cd src && uv run alembic --config alembic.ini revision --autogenerate -m "your text"
 ```
 
 ## Example of requests

@@ -33,9 +33,9 @@ class LogMiddleware(BaseHTTPMiddleware):
             },
         )
 
-        start_time = time.time()
+        start_time = time.perf_counter()
         response: Response = await call_next(request)
-        process_time = time.time() - start_time
+        process_time_ms = (time.perf_counter() - start_time) * 1000
 
         logger.info(
             "Response",
@@ -45,7 +45,7 @@ class LogMiddleware(BaseHTTPMiddleware):
                     "url": str(request.url),
                 },
                 "response": {"status_code": response.status_code},
-                "process_time": process_time,
+                "process_time_ms": round(process_time_ms, 2),
             },
         )
         return response

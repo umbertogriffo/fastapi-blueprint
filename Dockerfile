@@ -69,4 +69,4 @@ RUN mkdir -p /home/appuser/.aws \
 # Switch to the non-root user
 USER appuser
 
-CMD ["python", "src/main.py"]
+CMD ["python", "src/run.py"]

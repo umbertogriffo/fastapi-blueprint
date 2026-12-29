@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 
 from pydantic import SecretStr
@@ -28,6 +29,11 @@ class Settings(BaseSettings):
         "http://localhost",
         f"http://localhost:{PORT}",
     ]
+    # Note: A single Uvicorn worker is probably what you would want to use when using a distributed container management
+    # system like Kubernetes.
+    UVICORN_WORKERS: int = max(
+        1, os.cpu_count() - 1
+    )  # Use all available CPU cores minus one for the main process
 
     # Database Configuration
     DATABASE_URL: str = "sqlite:///database.db"
@@ -38,6 +44,8 @@ class Settings(BaseSettings):
     LOG_DATABASE_QUERIES: bool = False
 
     # Observability
+    PROMETHEUS_ENABLED: bool = True
+    OTLP_ENABLED: bool = True
     OTLP_GRPC_ENDPOINT: str = "tempo:4317"
 
     # Authentication and Authorization

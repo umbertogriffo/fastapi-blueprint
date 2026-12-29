@@ -123,18 +123,30 @@ def metrics(request: Request) -> Response:
 
 
 def setting_otlp(
-    app,
-    app_name: str,
+    app: ASGIApp,
+    service_name: str,
     endpoint: str,
     log_correlation: bool = True,
 ) -> None:
+    """
+    Set up OpenTelemetry OTLP exporter for FastAPI application.
+
+    Args:
+        app: FastAPI application instance.
+        service_name: Name of the application for resource identification.
+        endpoint: OTLP gRPC endpoint for exporting traces.
+        log_correlation: Whether to enable log correlation with OpenTelemetry traces. When enabled (True, the default),
+                         LoggingInstrumentor injects the active trace ID and span ID into application log records.
+                         When disabled, logs remain unchanged and trace/span IDs are not automatically added.
+                         Tracing and the OTLP exporter still work; only the logs-to-traces correlation is skipped.
+    """
     provider = trace.get_tracer_provider()
 
     if isinstance(provider, ProxyTracerProvider):
         provider = TracerProvider(
             resource=Resource.create(
                 {
-                    "service.name": app_name,
+                    "service.name": service_name,
                 }
             )
         )
@@ -160,15 +172,14 @@ def setting_otlp(
                 set_logging_format=False,
             )
 
-    if not getattr(app, "_is_instrumented_by_opentelemetry", False):
-        FastAPIInstrumentor.instrument_app(
-            app,
-            tracer_provider=provider,
-        )
+    FastAPIInstrumentor.instrument_app(
+        app,
+        tracer_provider=provider,
+    )
 
     logger.info(
         "OpenTelemetry configured",
         extra={
-            "service_name": app_name,
+            "service_name": service_name,
         },
     )

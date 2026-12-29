@@ -1,7 +1,6 @@
 from contextlib import asynccontextmanager
 
 import state
-import uvicorn
 from api.exception_handlers import validation_exception_handler
 from api.router import router
 from config import init_whatever, settings
@@ -43,12 +42,19 @@ app.add_middleware(
     allow_headers=["*"],
 )
 app.add_middleware(LogMiddleware)
-# Setting metrics middleware
-app.add_middleware(PrometheusMiddleware, app_name=settings.SERVICE_NAME)
-app.add_route("/metrics", metrics)
 
-# Setting OpenTelemetry exporter
-setting_otlp(app, settings.SERVICE_NAME, settings.OTLP_GRPC_ENDPOINT)
+# Setting Prometheus Metrics Middleware
+if settings.PROMETHEUS_ENABLED:
+    app.add_middleware(PrometheusMiddleware, app_name=settings.SERVICE_NAME)
+    app.add_route("/metrics", metrics)
+else:
+    logger.info("Prometheus metrics disabled")
+
+# Setting OpenTelemetry Exporter
+if settings.OTLP_ENABLED:
+    setting_otlp(app, settings.SERVICE_NAME, settings.OTLP_GRPC_ENDPOINT)
+else:
+    logger.info("OpenTelemetry disabled")
 
 app.include_router(router)
 app.add_exception_handler(RequestValidationError, validation_exception_handler)
@@ -58,15 +64,3 @@ app.add_exception_handler(ValidationError, validation_exception_handler)
 @app.get("/")
 async def read_root():
     return {"message": f"{settings.SERVICE_NAME} service"}
-
-
-# Note: A single Uvicorn worker is probably what you would want to use when using a distributed container management system like Kubernetes.
-
-if __name__ == "__main__":
-    uvicorn.run(
-        app="main:app",
-        host=settings.HOST,
-        port=settings.PORT,
-        log_config=None,
-        workers=1,  # max(1, os.cpu_count() - 1),
-    )

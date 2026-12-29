@@ -32,6 +32,8 @@ services:
         condition: service_completed_successfully
       loki:
         condition: service_healthy
+      prometheus:
+        condition: service_healthy
     networks:
       - service-network
     restart: unless-stopped
@@ -113,6 +115,7 @@ services:
       - "9090:9090"
     volumes:
       - ./observability/prometheus:/workspace
+      - prometheus_data:/prometheus
     command:
       - --config.file=/workspace/prometheus.yml
       - --enable-feature=exemplar-storage
@@ -194,3 +197,4 @@ volumes:
   loki_data:
   grafana_data:
   tempo_data:
+  prometheus_data:

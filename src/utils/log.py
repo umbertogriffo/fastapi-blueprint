@@ -19,7 +19,7 @@ def convert_timestamp_to_date(timestamp: float) -> str:
         str: The formatted date-time string in the format 'YYYY-MM-DD HH:MM:SS,mmm'.
     """
     # Convert the timestamp to a datetime object
-    dt_object = datetime.datetime.fromtimestamp(timestamp)
+    dt_object = datetime.datetime.fromtimestamp(timestamp, tz=datetime.timezone.utc)
 
     # Format the datetime object to the desired string format
     formatted_time = dt_object.strftime("%Y-%m-%d %H:%M:%S,%f")[:-3]
@@ -38,51 +38,8 @@ class JsonFormatter(Formatter):
     def __init__(self):
         super(JsonFormatter, self).__init__()
 
-    def _log_record_to_dict(self, record: logging.LogRecord) -> dict:
-        json_record = {
-            "timestamp": convert_timestamp_to_date(record.created),
-            "level": record.levelname,
-            "message": record.getMessage(),
-        }
-
-        request = record.__dict__.get("request")
-        response = record.__dict__.get("response")
-        process_time = record.__dict__.get("process_time")
-
-        if request:
-            json_record["request"] = request
-        if response:
-            json_record["response"] = response
-        if process_time:
-            json_record["process_time"] = process_time
-        if record.levelno == logging.ERROR and record.exc_info:
-            json_record["error"] = self.formatException(record.exc_info)
-        if record.levelno == logging.ERROR and record.stack_info:
-            json_record["trace"] = record.stack_info
-
-        return json_record
-
-    # def format(self, record: logging.LogRecord) -> str:
-    #     """
-    #     Formats the log record into a JSON string.
-    #
-    #     Args:
-    #         record: The log record to be formatted.
-    #
-    #     Returns:
-    #         A JSON string representation of the log record.
-    #     """
-    #     return json.dumps(self._log_record_to_dict(record))
-
     def format(self, record: logging.LogRecord) -> str:
-        timestamp = (
-            datetime.datetime.fromtimestamp(
-                record.created,
-                tz=datetime.timezone.utc,
-            )
-            .isoformat(timespec="milliseconds")
-            .replace("+00:00", "Z")
-        )
+        timestamp = convert_timestamp_to_date(record.created)
 
         log_record = {
             "timestamp": timestamp,
@@ -95,18 +52,17 @@ class JsonFormatter(Formatter):
         for field in (
             "request",
             "response",
-            "process_time_ms",
             "service_name",
-            "environment",
+            "process_time_ms",
         ):
             value = getattr(record, field, None)
             if value is not None:
                 log_record[field] = value
 
         # OpenTelemetry correlation
-        trace_id = getattr(record, "otelTraceID", None)
-        span_id = getattr(record, "otelSpanID", None)
-        service_name = getattr(record, "otelServiceName", None)
+        trace_id: str | None = getattr(record, "otelTraceID", None)
+        span_id: str | None = getattr(record, "otelSpanID", None)
+        service_name: str | None = getattr(record, "otelServiceName", None)
 
         if trace_id and trace_id != "0":
             log_record["trace_id"] = trace_id
@@ -136,6 +92,11 @@ def get_logger():
         # Disable the uvicorn.access logger since we are logging using the `LogMiddleware` middleware
         logging.getLogger("uvicorn.access").disabled = True
         logging.getLogger("uvicorn.access").propagate = False
+        # Uvicorn uses the logger named uvicorn.error for server lifecycle messages—including normal startup messages,
+        # so they appear with "level": "INFO" and "logger": "uvicorn.error".
+        # The name is historical/conventional; the INFO level shows these messages are informational, not errors.
+        # https://github.com/Kludex/uvicorn/issues/562
+        logging.getLogger("uvicorn.error").name = "uvicorn"
 
         # Set SQLAlchemy engine logger level
         # https://docs.sqlalchemy.org/en/20/core/engines.html#configuring-logging

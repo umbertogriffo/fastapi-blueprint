@@ -1005,12 +1005,12 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "{service=\"service-api\"} | json | line_format \"{{.service}}\\t{{.level}}\\t trace_id={{.trace_id}}\\t {{.message}}\" |= \"$log_keyword\"",
+          "expr": "{service=\"service-api\"} | json | line_format \"{{.service}}\\t{{.level}}\\t url={{.request_url}}\\t trace_id={{.trace_id}}\\t {{.message}}\" |= \"$log_keyword\"",
           "hide": false,
           "refId": "A"
         }
       ],
-      "title": "Log of All FastAPI App",
+      "title": "Log of FastAPI App",
       "type": "logs"
     }
   ],

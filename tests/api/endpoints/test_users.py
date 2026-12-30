@@ -57,7 +57,7 @@ def test_create_user_invalid_data(client: TestClient):
         headers={"Authorization": settings.API_KEY.get_secret_value()},
         json=user_data,
     )
-    assert response.status_code == status.HTTP_422_UNPROCESSABLE_ENTITY
+    assert response.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
     error = response.json()
     assert "name" in error["detail"][0]
 
@@ -83,7 +83,7 @@ def test_create_user_with_check_reserved_name(client: TestClient):
         headers={"Authorization": settings.API_KEY.get_secret_value()},
         json=user_data,
     )
-    assert response.status_code == status.HTTP_422_UNPROCESSABLE_ENTITY
+    assert response.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
     error = response.json()
     assert "Username 'admin' is reserved" in error["detail"]
 
@@ -97,4 +97,4 @@ def test_create_user_with_check_invalid_data(client: TestClient):
         headers={"Authorization": settings.API_KEY.get_secret_value()},
         json=user_data,
     )
-    assert response.status_code == status.HTTP_422_UNPROCESSABLE_ENTITY
+    assert response.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT

@@ -40,8 +40,10 @@ class Settings(BaseSettings):
 
     # Logging Configuration
     LOG_LEVEL: str = "INFO"
-    LOG_SAVE_ON_FILE: bool = False
     LOG_DATABASE_QUERIES: bool = False
+    # Note: in Kubernetes or Docker, disable LOG_SAVE_ON_FILE.
+    # Container logs should go to stdout/stderr, with retention and persistence managed by your logging infrastructure.
+    LOG_SAVE_ON_FILE: bool = False
 
     # Observability
     PROMETHEUS_ENABLED: bool = True

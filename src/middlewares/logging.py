@@ -23,6 +23,9 @@ class LogMiddleware(BaseHTTPMiddleware):
         Returns:
             Response: The response from the next middleware in the chain.
         """
+        if request.method == "GET" and request.url.path == "/metrics":
+            return await call_next(request)
+
         logger.info(
             "Request",
             extra={

@@ -33,4 +33,4 @@ async def validation_exception_handler(request: Request, exc):
         stack_info=True,
     )
 
-    return JSONResponse(response, status_code=status.HTTP_422_UNPROCESSABLE_ENTITY)
+    return JSONResponse(response, status_code=status.HTTP_422_UNPROCESSABLE_CONTENT)

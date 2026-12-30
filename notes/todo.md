@@ -1,4 +1,5 @@
 # TODO
+- Configure `service.name` consistently across your logs and traces, using the same `settings.SERVICE_NAME`.
 - Update to FastAPI `0.131.0`, so Pydantic serializes each item to JSON (on Rust) for max perf.
   - Just declare the response model - return type - https://fastapi.tiangolo.com/advanced/custom-response/#json-performance
 - Try to replace the `docker_compose.py` with [just](https://github.com/casey/just)

@@ -204,6 +204,8 @@ The Blueprint also provides observability on [Grafana](https://github.com/grafan
 
 Once the application is running, you can access the Grafana dashboard at http://localhost:3000/ and login with `admin:admin`.
 
+See [observability.md](notes/technical/observability.md) for more details.
+
 ## Example of requests
 
 ```shell

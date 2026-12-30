@@ -19,7 +19,7 @@ services:
     ports:
       - "8080:8080"
     environment:
-      LOG_LEVEL: "DEBUG"
+      LOG_LEVEL: "INFO"
     env_file:
       - .env  # This reads from host .env file
     volumes:
@@ -74,7 +74,7 @@ services:
     container_name: migration-runner
     command: python src/utils/cli/migration.py
     environment:
-      LOG_LEVEL: "DEBUG"
+      LOG_LEVEL: "INFO"
       PYTHONPATH: /usr/app/src
       DATABASE_URL: postgresql://develop:develop_secret@db:5432/develop # Override for migration
     env_file:

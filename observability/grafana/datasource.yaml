@@ -69,9 +69,10 @@ datasources:
     jsonData:
       derivedFields:
         - datasourceUid: tempo
-          matcherRegex: '"trace_id":"(\w+)"'
+          matcherRegex: '"trace_id"\s*:\s*"([0-9a-fA-F]{32})"'
           matcherType: regex
           name: TraceID
           url: $${__value.raw}
+          urlDisplayLabel: View Trace
     readOnly: false
     editable: true

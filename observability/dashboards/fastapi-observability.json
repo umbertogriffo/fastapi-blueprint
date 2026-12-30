@@ -1022,8 +1022,8 @@
     "list": [
       {
         "current": {
-          "text": "service-api",
-          "value": "service-api"
+          "text": "fastapi-app",
+          "value": "fastapi-app"
         },
         "datasource": {
           "type": "prometheus",

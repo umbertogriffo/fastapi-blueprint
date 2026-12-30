@@ -33,7 +33,7 @@ async def lifespan(app: FastAPI):
         logger.info("Database engine disposed")
 
 
-app = FastAPI(title=settings.SERVICE_NAME, version="0.1.0", lifespan=lifespan)
+app = FastAPI(title=settings.APP_NAME, version="0.1.0", lifespan=lifespan)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.ORIGINS,
@@ -45,14 +45,14 @@ app.add_middleware(LogMiddleware)
 
 # Setting Prometheus Metrics Middleware
 if settings.PROMETHEUS_ENABLED:
-    app.add_middleware(PrometheusMiddleware, app_name=settings.SERVICE_NAME)
+    app.add_middleware(PrometheusMiddleware, app_name=settings.APP_NAME)
     app.add_route("/metrics", metrics)
 else:
     logger.info("Prometheus metrics disabled")
 
 # Setting OpenTelemetry Exporter
 if settings.OTLP_ENABLED:
-    setting_otlp(app, settings.SERVICE_NAME, settings.OTLP_GRPC_ENDPOINT)
+    setting_otlp(app, settings.APP_NAME, settings.OTLP_GRPC_ENDPOINT)
 else:
     logger.info("OpenTelemetry disabled")
 
@@ -63,4 +63,4 @@ app.add_exception_handler(ValidationError, validation_exception_handler)
 
 @app.get("/")
 async def read_root():
-    return {"message": f"{settings.SERVICE_NAME} service"}
+    return {"message": f"{settings.APP_NAME} service"}

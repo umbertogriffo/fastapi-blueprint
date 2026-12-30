@@ -22,7 +22,7 @@ class Settings(BaseSettings):
         extra="ignore",
     )
     # Application Configuration
-    SERVICE_NAME: str = "service-api"
+    APP_NAME: str = "fastapi-app"
     HOST: str = "0.0.0.0"
     PORT: int = 8080
     ORIGINS: list = [

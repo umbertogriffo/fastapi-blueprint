@@ -137,7 +137,18 @@ Before starting the stack, install the Loki Docker logging driver:
 docker plugin install grafana/loki-docker-driver:latest --alias loki --grant-all-permissions
 ```
 
-The logging driver runs outside the Compose network, so it sends logs to the published Loki port through `host.docker.internal`. On Linux, replace that hostname in `docker-compose.yaml` with an address of the Docker host that containers can reach.
+The logging driver runs outside the Compose network, so it sends logs to the published Loki port through `host.docker.internal`.
+On Linux, replace that hostname in `docker-compose.yaml` with an address of the Docker host that containers can reach.
+
+Check if the Loki Docker logging driver is installed and enabled with:
+```bash
+docker plugin ls
+```
+
+```
+ID             NAME          DESCRIPTION           ENABLED
+5a6d04f06332   loki:latest   Loki Logging Driver   true
+```
 
 Run the following command for more information:
 
@@ -204,9 +215,20 @@ The Blueprint also provides observability on [Grafana](https://github.com/grafan
 - `Metrics`: using [Prometheus](https://prometheus.io/) and  [Prometheus Python Client](https://github.com/prometheus/client_python)
 - `Logging`: using [Loki](https://github.com/grafana/loki), Python's logging module and [OpenTelemetry logging integration](https://pypi.org/project/opentelemetry-instrumentation-logging/)
 
+![grafana-dashboard.gif](images/grafana-dashboard.png)
+
 Once the application is running, you can access the Grafana dashboard at http://localhost:3000/ and login with `admin:admin`.
 
-![grafana-dashboard.gif](images/grafana-dashboard.png)
+To generate some traffic with [Locust](https://locust.io/) you can use the following command:
+
+```bash
+API_KEY="your-secret-api-key-here" uvx --from locust locust \
+  -f scripts/locustfile.py \
+  --headless \
+  --users 10 \
+  --spawn-rate 1 \
+  -H http://localhost:8080
+```
 
 See [observability.md](notes/technical/observability.md) for more details.
 

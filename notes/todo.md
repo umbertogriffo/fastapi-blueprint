@@ -1,7 +1,12 @@
 # TODO
-- https://github.com/vectordotdev/vector/issues/7272
+- Loki Driver issue
+  - https://grafana.com/docs/loki/latest/send-data/docker-driver/#known-issue-deadlocked-docker-daemon
+  - https://stackoverflow.com/questions/65857938/why-is-lokis-docker-driver-client-stopping-to-log-after-some-time
+  - https://github.com/vectordotdev/vector/issues/7272
+  - https://community.grafana.com/t/loki-driver-docker-no-logs/113119
+  - https://www.dash0.com/guides/mastering-docker-logs
+  - Move to Grafana Alloy to avoid the Loki Docker logging driver deadlock issue.
 - refactor prometheus_http_exception_handler
-- Move to Grafana Alloy to avoid the Loki Docker logging driver deadlock issue.
 - Move `get_settings` to `deps.py` and use the dependency injection system to get the settings in the endpoints. `settings: Annotated[Settings, Depends(get_settings)]`
 - Try to replace the `docker_compose.py` with [just](https://github.com/casey/just)
 - [Moving from Sync to Async in FastAPI with SQLModel - What you Need to Know](https://www.linkedin.com/pulse/moving-from-sync-async-fastapi-sqlmodelwhat-you-need-know-vertrees-eowtc/)

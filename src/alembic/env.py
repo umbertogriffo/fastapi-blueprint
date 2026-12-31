@@ -1,7 +1,7 @@
 from logging.config import fileConfig
 
 from alembic import context
-from config import settings
+from config import get_settings
 from models import SQLModel  # noqa
 from sqlalchemy import engine_from_config, pool
 from utils.log import get_logger
@@ -61,6 +61,7 @@ def run_migrations_online() -> None:
     and associate a connection with the context.
 
     """
+    settings = get_settings()
     # Get database URL from environment variable
     if settings.DATABASE_URL is None:
         logger.info(

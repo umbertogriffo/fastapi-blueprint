@@ -3,7 +3,7 @@ Locust load testing script for the FastAPI application.
 
 Usage:
 
-API_KEY="your-api-key" uvx --from locust locust \
+API_KEY="your-secret-api-key-here" uvx --from locust locust \
   -f scripts/locustfile.py \
   --headless \
   --users 10 \

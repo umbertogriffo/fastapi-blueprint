@@ -5,7 +5,7 @@ from pathlib import Path
 
 from alembic import command
 from alembic.config import Config
-from config import settings
+from config import get_settings
 from utils.log import get_logger
 
 logger = get_logger()
@@ -13,6 +13,9 @@ logger = get_logger()
 
 def main():
     """Run alembic upgrade head to apply all migrations."""
+
+    settings = get_settings()
+
     alembic_ini_path = Path(__file__).parents[2] / "alembic.ini"
 
     if not alembic_ini_path.exists():

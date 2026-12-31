@@ -88,7 +88,7 @@ async def create_user_with_check(user: User):
         raise HTTPException(
             status_code=error.http_status_code,
             detail=error_message,
-        )
+        ) from e
 
 
 @router.get(
@@ -98,7 +98,7 @@ async def create_user_with_check(user: User):
 )
 async def error_test():
     try:
-        raise Exception("Test exception")
+        raise ValueError("Test exception")
 
     except Exception as e:
         error = get_error_content(e)
@@ -113,4 +113,4 @@ async def error_test():
         raise HTTPException(
             status_code=error.http_status_code,
             detail=error_message,
-        )
+        ) from e

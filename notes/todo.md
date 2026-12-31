@@ -1,4 +1,7 @@
 # TODO
+- https://github.com/vectordotdev/vector/issues/7272
+- Move to Grafana Alloy to avoid the Loki Docker logging driver deadlock issue.
+- Move `get_settings` to `deps.py` and use the dependency injection system to get the settings in the endpoints. `settings: Annotated[Settings, Depends(get_settings)]`
 - Try to replace the `docker_compose.py` with [just](https://github.com/casey/just)
 - [Moving from Sync to Async in FastAPI with SQLModel - What you Need to Know](https://www.linkedin.com/pulse/moving-from-sync-async-fastapi-sqlmodelwhat-you-need-know-vertrees-eowtc/)
   - https://github.com/fastapi/fastapi/discussions/4302

@@ -5,7 +5,7 @@ import sys
 from logging import Formatter
 from logging.handlers import RotatingFileHandler
 
-from config import settings
+from config import get_settings
 
 
 def convert_timestamp_to_date(timestamp: float) -> str:
@@ -84,6 +84,8 @@ class JsonFormatter(Formatter):
 
 
 def get_logger():
+    settings = get_settings()
+
     logger = logging.root
     logger.setLevel(settings.LOG_LEVEL)
 

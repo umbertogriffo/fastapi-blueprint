@@ -24,6 +24,7 @@ Repo Features:
  - 🐳 Optimized and secure Docker Image (~180MB, ~107MB without PostgreSQL client libraries)
  - 🚀 Docker compose configuration for local development
  - 🏭 CI (continuous integration) based on GitHub Actions
+ - 📊 Observability stack with Grafana, Prometheus, Tempo and Loki
 
 ## Table of contents
 
@@ -147,6 +148,7 @@ dc
 With this CLI you can start the application in different modes, such as:
 
 - `db` which only runs the `PostgreSQL` locally
+- `observability` which starts the observability stack (Grafana, Prometheus, Tempo, Loki)
 - `all` which starts the entire application stack
 
 For example, to start the entire application stack with building the images, run:
@@ -203,6 +205,8 @@ The Blueprint also provides observability on [Grafana](https://github.com/grafan
 - `Logging`: using [Loki](https://github.com/grafana/loki), Python's logging module and [OpenTelemetry logging integration](https://pypi.org/project/opentelemetry-instrumentation-logging/)
 
 Once the application is running, you can access the Grafana dashboard at http://localhost:3000/ and login with `admin:admin`.
+
+![grafana-dashboard.gif](images/grafana-dashboard.png)
 
 See [observability.md](notes/technical/observability.md) for more details.
 

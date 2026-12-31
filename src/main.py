@@ -1,16 +1,24 @@
 from contextlib import asynccontextmanager
 
 import state
-from api.exception_handlers import validation_exception_handler
+from api.exception_handlers import (
+    prometheus_http_exception_handler,
+    validation_exception_handler,
+)
 from api.router import router
-from config import init_whatever, settings
+from config import get_settings, init_whatever
 from database import create_db_engine
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from middlewares.logging import LogMiddleware
-from middlewares.observability import PrometheusMiddleware, metrics, setting_otlp
+from middlewares.observability import (
+    PrometheusMiddleware,
+    metrics,
+    setting_otlp,
+)
 from pydantic import ValidationError
+from starlette.responses import RedirectResponse
 from utils.log import get_logger
 
 logger = get_logger()
@@ -33,34 +41,49 @@ async def lifespan(app: FastAPI):
         logger.info("Database engine disposed")
 
 
-app = FastAPI(title=settings.APP_NAME, version="0.1.0", lifespan=lifespan)
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=settings.ORIGINS,
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
-app.add_middleware(LogMiddleware)
+def fastapi_factory() -> FastAPI:
+    settings = get_settings()
 
-# Setting Prometheus Metrics Middleware
-if settings.PROMETHEUS_ENABLED:
-    app.add_middleware(PrometheusMiddleware, app_name=settings.APP_NAME)
-    app.add_route("/metrics", metrics)
-else:
-    logger.info("Prometheus metrics disabled")
+    app = FastAPI(
+        title=f"{settings.APP_NAME.upper()} API",
+        version=settings.APP_VERSION,
+        docs_url="/docs",
+        openapi_url="/openapi.json",
+        lifespan=lifespan,
+    )
 
-# Setting OpenTelemetry Exporter
-if settings.OTLP_ENABLED:
-    setting_otlp(app, settings.APP_NAME, settings.OTLP_GRPC_ENDPOINT)
-else:
-    logger.info("OpenTelemetry disabled")
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=settings.ORIGINS,
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
 
-app.include_router(router)
-app.add_exception_handler(RequestValidationError, validation_exception_handler)
-app.add_exception_handler(ValidationError, validation_exception_handler)
+    app.add_middleware(LogMiddleware)
 
+    # Setting Prometheus Metrics Middleware
+    if settings.PROMETHEUS_ENABLED:
+        app.add_middleware(PrometheusMiddleware, app_name=settings.APP_NAME)
+        app.add_route("/metrics", metrics)
+        app.add_exception_handler(HTTPException, prometheus_http_exception_handler)
+    else:
+        logger.warning("Prometheus metrics disabled")
 
-@app.get("/")
-async def read_root():
-    return {"message": f"{settings.APP_NAME} service"}
+    # Setting OpenTelemetry Exporter
+    if settings.OTLP_ENABLED:
+        setting_otlp(app, settings.APP_NAME, settings.OTLP_GRPC_ENDPOINT)
+    else:
+        logger.warning("OpenTelemetry disabled")
+
+    app.include_router(router)
+    app.add_exception_handler(RequestValidationError, validation_exception_handler)
+    app.add_exception_handler(ValidationError, validation_exception_handler)
+
+    @app.get("/", include_in_schema=False)
+    async def read_root():
+        return RedirectResponse(
+            url="/docs", status_code=status.HTTP_301_MOVED_PERMANENTLY
+        )
+
+    return app

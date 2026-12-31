@@ -1,4 +1,5 @@
 import os
+from functools import lru_cache
 from pathlib import Path
 
 from pydantic import SecretStr
@@ -23,6 +24,7 @@ class Settings(BaseSettings):
     )
     # Application Configuration
     APP_NAME: str = "fastapi-app"
+    APP_VERSION: str = "0.1.0"
     HOST: str = "0.0.0.0"
     PORT: int = 8080
     ORIGINS: list = [
@@ -54,7 +56,18 @@ class Settings(BaseSettings):
     API_KEY: SecretStr
 
 
-settings = Settings()  # type: ignore
+@lru_cache(maxsize=1)
+def get_settings() -> Settings:
+    """
+    Get the application settings.
+    This function uses LRU caching to ensure that the settings are only loaded once and reused across the application.
+
+    https://fastapi.tiangolo.com/advanced/settings/#settings-in-a-dependency
+
+    Returns:
+        Settings: An instance of the Settings class containing the application configuration.
+    """
+    return Settings()
 
 
 def init_whatever():

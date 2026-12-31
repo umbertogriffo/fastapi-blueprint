@@ -1,9 +1,10 @@
-from config import settings
+from config import get_settings
 from fastapi import status
 from starlette.testclient import TestClient
 
 
 def test_read_users(client: TestClient):
+    settings = get_settings()  # Ensure settings are loaded for API_KEY access
     response = client.get(
         url="/users/",
         headers={"Authorization": settings.API_KEY.get_secret_value()},
@@ -16,6 +17,8 @@ def test_read_users(client: TestClient):
 
 
 def test_read_user_me(client: TestClient):
+    settings = get_settings()  # Ensure settings are loaded for API_KEY access
+
     response = client.get(
         url="/users/me",
         headers={"Authorization": settings.API_KEY.get_secret_value()},
@@ -26,6 +29,8 @@ def test_read_user_me(client: TestClient):
 
 
 def test_read_user(client: TestClient):
+    settings = get_settings()  # Ensure settings are loaded for API_KEY access
+
     name = "TestUser"
     response = client.get(
         url=f"/users/{name}",
@@ -37,6 +42,8 @@ def test_read_user(client: TestClient):
 
 
 def test_create_user(client: TestClient):
+    settings = get_settings()  # Ensure settings are loaded for API_KEY access
+
     user_data = {"name": "NewUser"}
     response = client.post(
         url="/users/",
@@ -49,6 +56,8 @@ def test_create_user(client: TestClient):
 
 
 def test_create_user_invalid_data(client: TestClient):
+    settings = get_settings()  # Ensure settings are loaded for API_KEY access
+
     # Build raw request dict to bypass Pydantic validation
     user_data = {"invalid_field": "NewUser"}
 
@@ -63,6 +72,8 @@ def test_create_user_invalid_data(client: TestClient):
 
 
 def test_create_user_with_check_success(client: TestClient):
+    settings = get_settings()  # Ensure settings are loaded for API_KEY access
+
     user_data = {"name": "ValidUser"}
     response = client.post(
         url="/users/check",
@@ -75,6 +86,8 @@ def test_create_user_with_check_success(client: TestClient):
 
 
 def test_create_user_with_check_reserved_name(client: TestClient):
+    settings = get_settings()  # Ensure settings are loaded for API_KEY access
+
     # Build raw request dict to bypass Pydantic validation
     user_data = {"name": "admin"}
 
@@ -89,6 +102,8 @@ def test_create_user_with_check_reserved_name(client: TestClient):
 
 
 def test_create_user_with_check_invalid_data(client: TestClient):
+    settings = get_settings()  # Ensure settings are loaded for API_KEY access
+
     # Build raw request dict to bypass Pydantic validation
     user_data = {"name": ""}
 

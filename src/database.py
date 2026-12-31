@@ -1,4 +1,4 @@
-from config import settings
+from config import get_settings
 from sqlalchemy import Engine, text
 from sqlmodel import SQLModel, create_engine
 from utils.log import get_logger
@@ -16,6 +16,9 @@ def create_db_engine(verbose: bool = False, **kwargs):
     Returns:
         engine: The SQLAlchemy engine instance.
     """
+
+    settings = get_settings()
+
     database_type = (
         "postgresql" if settings.DATABASE_URL.startswith("postgresql") else "sqlite"
     )

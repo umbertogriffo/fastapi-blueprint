@@ -61,6 +61,16 @@ class PrometheusMiddleware(BaseHTTPMiddleware):
     async def dispatch(
         self, request: Request, call_next: RequestResponseEndpoint
     ) -> Response:
+        """
+        Middleware to track Prometheus metrics for incoming requests and their corresponding responses.
+        Args:
+            request (Request): The incoming request.
+            call_next: The next middleware in the chain.
+
+        Returns:
+            Response: The response from the next middleware in the chain.
+
+        """
         method = request.method
         path, is_handled_path = self.get_path(request)
 
@@ -75,6 +85,10 @@ class PrometheusMiddleware(BaseHTTPMiddleware):
         try:
             response = await call_next(request)
         except BaseException as e:
+            # Tracks exceptions that escape downstream only to record a metric, then re-raises them.
+            # Note that this will not track exceptions that are handled downstream, such as HTTPExceptions.
+            # prometheus_http_exception_handler in exception_handlers.py tracks handled HTTPExceptions to increment Prometheus
+            # exception metrics, including 4xx responses.
             status_code = HTTP_500_INTERNAL_SERVER_ERROR
             EXCEPTIONS.labels(
                 method=method,
@@ -82,7 +96,7 @@ class PrometheusMiddleware(BaseHTTPMiddleware):
                 exception_type=type(e).__name__,
                 app_name=self.app_name,
             ).inc()
-            raise e from None
+            raise
         else:
             status_code = response.status_code
             after_time = time.perf_counter()

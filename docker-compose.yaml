@@ -1,14 +1,30 @@
 # Loki Docker logging driver
+# Well-known issue with the Loki Docker logging driver is that it can deadlock the Docker daemon if the Loki server is unavailable.
+# This can cause containers to stop logging and eventually lead to a deadlocked state.
+# To mitigate this, you can configure the logging driver to use non-blocking mode and set appropriate retry and timeout options.
+# https://grafana.com/docs/loki/latest/send-data/docker-driver/#known-issue-deadlocked-docker-daemon
+# https://stackoverflow.com/questions/65857938/why-is-lokis-docker-driver-client-stopping-to-log-after-some-time
+# TODO: To avoid this issue, use the Alloy loki.source.docker
 x-logging: &default-logging
   driver: loki
   options:
     loki-url: "http://host.docker.internal:3100/loki/api/v1/push"
+    loki-retries: "2"
+    loki-max-backoff: "800ms"
+    loki-timeout: "1s"
+    keep-file: "true"
+    mode: "non-blocking"
 
 x-api-logging: &api-logging
   driver: loki
   options:
     loki-url: "http://host.docker.internal:3100/loki/api/v1/push"
     loki-external-labels: "service=service-api"
+    loki-retries: "2"
+    loki-max-backoff: "800ms"
+    loki-timeout: "1s"
+    keep-file: "true"
+    mode: "non-blocking"
 
 services:
 
@@ -179,6 +195,8 @@ services:
       loki:
         condition: service_healthy
       prometheus:
+        condition: service_healthy
+      tempo:
         condition: service_healthy
     healthcheck:
       test: [ "CMD-SHELL", "curl -s -f http://localhost:3000/api/health || exit 1" ]

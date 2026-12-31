@@ -244,4 +244,5 @@ curl -X POST \
 - [Using uv with FastAPI](https://docs.astral.sh/uv/guides/integration/fastapi/#using-uv-with-fastapi)
 - [Deployments Concepts](https://fastapi.tiangolo.com/deployment/concepts/)
 - [How to secure APIs built with FastAPI: A complete guide](https://escape.tech/blog/how-to-secure-fastapi-api/)
+- [FastAPI in Production: 7 Mistakes That Will Destroy Your App](https://blog.stackademic.com/fastapi-in-production-7-mistakes-that-will-destroy-your-app-ea42b4bf2c54?sk=e8c77b38bc04d1e34f38ab27ad782dbd)
 - [Alembic](https://alembic.sqlalchemy.org/en/latest/front.html#installation)

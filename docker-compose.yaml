@@ -1,3 +1,31 @@
+# Loki Docker logging driver
+# Well-known issue with the Loki Docker logging driver is that it can deadlock the Docker daemon if the Loki server is unavailable.
+# This can cause containers to stop logging and eventually lead to a deadlocked state.
+# To mitigate this, we configure the logging driver to use non-blocking mode and set appropriate retry and timeout options.
+# https://grafana.com/docs/loki/latest/send-data/docker-driver/#known-issue-deadlocked-docker-daemon
+# https://stackoverflow.com/questions/65857938/why-is-lokis-docker-driver-client-stopping-to-log-after-some-time
+# TODO: To avoid this issue, use the Alloy loki.source.docker
+x-logging: &default-logging
+  driver: loki
+  options:
+    loki-url: "http://host.docker.internal:3100/loki/api/v1/push"
+    loki-retries: "2"
+    loki-max-backoff: "800ms"
+    loki-timeout: "1s"
+    keep-file: "true"
+    mode: "non-blocking"
+
+x-api-logging: &api-logging
+  driver: loki
+  options:
+    loki-url: "http://host.docker.internal:3100/loki/api/v1/push"
+    loki-external-labels: "service=service-api"
+    loki-retries: "2"
+    loki-max-backoff: "800ms"
+    loki-timeout: "1s"
+    keep-file: "true"
+    mode: "non-blocking"
+
 services:
 
   service-api:
@@ -7,8 +35,6 @@ services:
     container_name: service-api
     ports:
       - "8080:8080"
-    environment:
-      LOG_LEVEL: "DEBUG"
     env_file:
       - .env  # This reads from host .env file
     volumes:
@@ -24,14 +50,18 @@ services:
         condition: service_healthy
       migration:
         condition: service_completed_successfully
+      loki:
+        condition: service_healthy
     networks:
       - service-network
     restart: unless-stopped
+    logging: *api-logging
     profiles:
       - all
 
   db:
     image: public.ecr.aws/docker/library/postgres
+    container_name: db
     ports:
         - '5432:5432'
     restart: always
@@ -57,7 +87,7 @@ services:
     container_name: migration-runner
     command: python src/utils/cli/migration.py
     environment:
-      LOG_LEVEL: "DEBUG"
+      LOG_LEVEL: "INFO"
       PYTHONPATH: /usr/app/src
       DATABASE_URL: postgresql://develop:develop_secret@db:5432/develop # Override for migration
     env_file:
@@ -72,6 +102,115 @@ services:
       - all
       - db
 
+  loki:
+    # health check broken in 3.6.0: https://github.com/grafana/loki/issues/19923
+    image: grafana/loki:3.5.9
+    container_name: loki
+    command:
+      - "-config.file=/etc/loki/config.yaml"
+    volumes:
+      - loki_data:/loki
+      - ./observability/loki/config.yaml:/etc/loki/config.yaml
+    healthcheck:
+      test: [ "CMD-SHELL", "wget --no-verbose --tries=1 --spider http://localhost:3100/ready || exit 1" ]
+      start_period: 30s
+      interval: 30s
+      timeout: 3s
+      retries: 3
+    ports:
+      - "3100:3100"
+    networks:
+      - service-network
+    profiles:
+      - all
+      - observability
+
+  prometheus:
+    image: prom/prometheus:v3.3.1
+    container_name: prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./observability/prometheus:/workspace
+      - prometheus_data:/prometheus
+    command:
+      - --config.file=/workspace/prometheus.yml
+      - --enable-feature=exemplar-storage
+    healthcheck:
+      test: [ "CMD", "wget", "-q", "-O", "/dev/null", "http://localhost:9090/-/ready" ]
+      interval: 10s
+      timeout: 15s
+      retries: 10
+      start_period: 40s
+    networks:
+        - service-network
+    logging: *default-logging
+    profiles:
+      - all
+      - observability
+
+  tempo:
+    image: grafana/tempo:2.8.0
+    container_name: tempo
+    command: [ "-config.file=/etc/tempo.yml", "--target=all", "--storage.trace.backend=local", "--storage.trace.local.path=/var/tempo", "--auth.enabled=false" ]
+    ports:
+      - "4317:4317"
+      - "4318:4318"
+    volumes:
+      - ./observability/tempo/tempo.yml:/etc/tempo.yml
+      - tempo_data:/var/tempo
+    depends_on:
+      loki:
+        condition: service_healthy
+    healthcheck:
+      test: [ "CMD", "/busybox/wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:3200/ready" ]
+      start_period: 10s
+      interval: 30s
+      timeout: 3s
+      retries: 3
+    networks:
+      - service-network
+    logging: *default-logging
+    profiles:
+      - all
+      - observability
+
+  grafana:
+    image: grafana/grafana:12.0.0
+    container_name: grafana
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./observability/grafana/:/etc/grafana/provisioning/datasources
+      - ./observability/dashboards.yaml:/etc/grafana/provisioning/dashboards/dashboards.yaml
+      - ./observability/dashboards:/etc/grafana/dashboards
+      - grafana_data:/var/lib/grafana
+    depends_on:
+      loki:
+        condition: service_healthy
+      prometheus:
+        condition: service_healthy
+      tempo:
+        condition: service_healthy
+    healthcheck:
+      test: [ "CMD-SHELL", "curl -s -f http://localhost:3000/api/health || exit 1" ]
+      start_period: 3s
+      interval: 30s
+      timeout: 3s
+      retries: 3
+    networks:
+      - service-network
+    logging: *default-logging
+    profiles:
+      - all
+      - observability
+
 networks:
   service-network:
     driver: bridge
+
+volumes:
+  loki_data:
+  grafana_data:
+  tempo_data:
+  prometheus_data:

@@ -21,7 +21,7 @@ def test_create_hero(client_with_db: TestClient, session: Session):
 def test_create_hero_incomplete(client: TestClient):
     # No secret_name
     response = client.post("/heroes/", json={"name": "Deadpond"})
-    assert response.status_code == status.HTTP_422_UNPROCESSABLE_ENTITY
+    assert response.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
 
 
 def test_create_hero_invalid(client: TestClient):
@@ -33,7 +33,7 @@ def test_create_hero_invalid(client: TestClient):
             "secret_name": {"message": "Do you wanna know my secret identity?"},
         },
     )
-    assert response.status_code == status.HTTP_422_UNPROCESSABLE_ENTITY
+    assert response.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
 
 
 def test_read_heroes(session: Session, client_with_db: TestClient):

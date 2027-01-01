@@ -11,6 +11,7 @@ dependencies = [
     "pydantic-settings==2.16.2",
     "sqlmodel~=0.0.48",
     "alembic>=1.20.1,<2.0.0",
+    "Mako>=1.4.2",
     "psycopg2-binary>=2.9.13,<3.0.0",
     "uuid-utils>=1.2.0",
     "certifi>=2026.10.18",
@@ -18,10 +19,16 @@ dependencies = [
     "virtualenv>=21.14.9",
     "python-multipart>=0.0.31",
     "dnspython>=2.9.2",
-    "Mako>=1.4.2",
     "opentelemetry-api>=1.45.2",
     "filelock>=4.3.0",
-    "Pygments>=2.20.0"
+    "Pygments>=2.20.0",
+    # Dependencies for Observability and Monitoring
+    "httpx>=0.29.0",
+    "opentelemetry-distro>=0.66b2",
+    "opentelemetry-exporter-otlp>=1.45.2",
+    "opentelemetry-instrumentation-fastapi>=0.66b2",
+    "opentelemetry-instrumentation-logging>=0.66b2",
+    "prometheus-client>=0.26.0",
 ]
 
 [dependency-groups]

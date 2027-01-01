@@ -41,7 +41,7 @@ def create_hero(hero: HeroCreate, session: SessionDep):
         raise HTTPException(
             status_code=error.http_status_code,
             detail=error_message,
-        )
+        ) from e
 
 
 @router.get(
@@ -90,7 +90,7 @@ def read_hero(hero_id: UUID7, session: SessionDep):
         raise HTTPException(
             status_code=error.http_status_code,
             detail=error_message,
-        )
+        ) from e
 
 
 @router.patch(
@@ -127,7 +127,7 @@ def update_hero(hero_id: UUID7, hero: HeroUpdate, session: SessionDep):
         raise HTTPException(
             status_code=error.http_status_code,
             detail=error_message,
-        )
+        ) from e
 
 
 @router.delete(
@@ -160,4 +160,4 @@ def delete_hero(hero_id: UUID7, session: SessionDep):
         raise HTTPException(
             status_code=error.http_status_code,
             detail=error_message,
-        )
+        ) from e

@@ -88,4 +88,29 @@ async def create_user_with_check(user: User):
         raise HTTPException(
             status_code=error.http_status_code,
             detail=error_message,
+        ) from e
+
+
+@router.get(
+    path="/error/test",
+    summary="Endpoint to test error handling",
+    dependencies=[Depends(api_key_auth)],
+)
+async def error_test():
+    try:
+        raise ValueError("Test exception")
+
+    except Exception as e:
+        error = get_error_content(e)
+        error_message = error.message
+
+        logger.error(
+            error_message,
+            exc_info=True,
+            stack_info=True,
         )
+
+        raise HTTPException(
+            status_code=error.http_status_code,
+            detail=error_message,
+        ) from e

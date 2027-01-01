@@ -1,6 +1,6 @@
 import time
 
-from fastapi import Request, Response
+from fastapi import Request, Response, status
 from starlette.middleware.base import BaseHTTPMiddleware
 from utils.log import get_logger
 
@@ -23,6 +23,11 @@ class LogMiddleware(BaseHTTPMiddleware):
         Returns:
             Response: The response from the next middleware in the chain.
         """
+
+        # Skip logging for the /metrics endpoint to avoid polluting the logs with Prometheus metrics requests
+        if request.method == "GET" and request.url.path == "/metrics":
+            return await call_next(request)
+
         logger.info(
             "Request",
             extra={
@@ -33,19 +38,35 @@ class LogMiddleware(BaseHTTPMiddleware):
             },
         )
 
-        start_time = time.time()
+        start_time = time.perf_counter()
         response: Response = await call_next(request)
-        process_time = time.time() - start_time
 
-        logger.info(
-            "Response",
-            extra={
-                "request": {
-                    "method": request.method,
-                    "url": str(request.url),
+        response_status_code = response.status_code
+        process_time_ms = (time.perf_counter() - start_time) * 1000
+
+        if response_status_code == status.HTTP_401_UNAUTHORIZED:
+            logger.warning(
+                "Unauthorized request",
+                extra={
+                    "request": {
+                        "method": request.method,
+                        "url": str(request.url),
+                    },
+                    "response": {"status_code": response_status_code},
+                    "process_time_ms": round(process_time_ms, 2),
                 },
-                "response": {"status_code": response.status_code},
-                "process_time": process_time,
-            },
-        )
+            )
+        else:
+            logger.info(
+                "Response",
+                extra={
+                    "request": {
+                        "method": request.method,
+                        "url": str(request.url),
+                    },
+                    "response": {"status_code": response_status_code},
+                    "process_time_ms": round(process_time_ms, 2),
+                },
+            )
+
         return response

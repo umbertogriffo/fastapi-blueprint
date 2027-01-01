@@ -47,7 +47,6 @@ Repo Features:
 * uv 0.13.10+
 * PostgreSQL 18.1+ (if you want to use PostgreSQL as database)
 * Docker 23.0.1+ (if you want to run the application with Docker Compose)
-  * Install the [Loki Docker Driver](https://grafana.com/docs/loki/latest/send-data/docker-driver/) and then run `docker plugin enable loki`
 
 ### Install uv
 
@@ -131,10 +130,11 @@ The code `dc` can be found in [docker_compose_cli.py](src/utils/cli/docker_compo
 
 The `dc` CLI utility to run Docker Compose with specific profiles is available to start the application.
 
-Before starting the stack, install the Loki Docker logging driver:
+Before starting the stack, install the [Loki Docker Driver](https://grafana.com/docs/loki/latest/send-data/docker-driver/):
 
 ```bash
 docker plugin install grafana/loki-docker-driver:latest --alias loki --grant-all-permissions
+docker plugin enable loki
 ```
 
 The logging driver runs outside the Compose network, so it sends logs to the published Loki port through `host.docker.internal`.
@@ -149,6 +149,10 @@ docker plugin ls
 ID             NAME          DESCRIPTION           ENABLED
 5a6d04f06332   loki:latest   Loki Logging Driver   true
 ```
+
+> [!NOTE]
+> To run the service with Loki set `OTLP_GRPC_ENDPOINT=tempo:4317` in .𝐞𝐧𝐯 instead of localhost otherwise the service-api
+> can't reach the Loki container.
 
 Run the following command for more information:
 

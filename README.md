@@ -5,7 +5,7 @@
 [![CI](https://github.com/umbertogriffo/fastapi-blueprint/workflows/CI/badge.svg)](https://github.com/umbertogriffo/fastapi-blueprint/actions/workflows/ci.yaml)
 [![pre-commit](https://img.shields.io/badge/pre--commit-enabled-brightgreen?logo=pre-commit)](https://github.com/pre-commit/pre-commit)
 [![Code style: Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
-[![Dependabot](https://img.shields.io/badge/dependabot-on-orange)](https://github.com/dependabot)
+[![Dependabot](https://img.shields.io/badge/dependabot-on-8A2BE2)](https://github.com/dependabot)
 
 
 A minimal FastAPI blueprint to start a project from scratch.

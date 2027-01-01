@@ -14,6 +14,7 @@ Application Features:
  - 🔒 API endpoints secured with API key authentication
  - 🛡️ Centralized error handling with custom exceptions and detailed logging
  - 💾 SQLite (Default) or PostgreSQL as the SQL database.
+ - 📊 Observability stack with Grafana, Prometheus, Tempo and Loki
 
 Repo Features:
  - 🛠️ configuration in a single file pyproject.toml
@@ -21,10 +22,9 @@ Repo Features:
  - 💅 ruff for linting and formatting
  - 🧪 pytest
  - 🧹 Makefile
+ - 🏭 CI (continuous integration) based on GitHub Actions
  - 🐳 Optimized and secure Docker Image (~180MB, ~107MB without PostgreSQL client libraries)
  - 🚀 Docker compose configuration for local development
- - 🏭 CI (continuous integration) based on GitHub Actions
- - 📊 Observability stack with Grafana, Prometheus, Tempo and Loki
 
 ## Table of contents
 

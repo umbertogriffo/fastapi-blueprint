@@ -6,6 +6,7 @@
   - https://community.grafana.com/t/loki-driver-docker-no-logs/113119
   - https://www.dash0.com/guides/mastering-docker-logs
   - Move to Grafana Alloy to avoid the Loki Docker logging driver deadlock issue.
+- [Instrument your FastAPI with Prometheus metrics](https://github.com/trallnag/prometheus-fastapi-instrumentator)
 - refactor prometheus_http_exception_handler
 - Move `get_settings` to `deps.py` and use the dependency injection system to get the settings in the endpoints. `settings: Annotated[Settings, Depends(get_settings)]`
 - Try to replace the `docker_compose.py` with [just](https://github.com/casey/just)
